@@ -6,6 +6,8 @@
 
 #include "../block_types.hpp"
 
+uint16_t ground_block = block_type_index("grass");
+
 // ---------------------------------------------------------------------------
 // ChunkData
 // ---------------------------------------------------------------------------
@@ -34,11 +36,10 @@ void ChunkData::set(int lx, int y, int lz, uint16_t value) {
 // ---------------------------------------------------------------------------
 
 void World::generate_flat(ChunkData& data) const {
-    uint16_t bedrock = block_type_index("bedrock");
-    if (bedrock == 0) bedrock = 1; // fall back to the first block in the list
+    if (ground_block == 0) ground_block = 1; // fall back to the first block in the list
     for (int lz = 0; lz < CHUNK_SIZE; ++lz) {
         for (int lx = 0; lx < CHUNK_SIZE; ++lx) {
-            data.set(lx, MIN_Y, lz, bedrock);
+            data.set(lx, MIN_Y, lz, ground_block);
         }
     }
 }
