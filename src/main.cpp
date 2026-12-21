@@ -31,6 +31,7 @@
 #include "game/block_selector.hpp"
 #include "game/player.hpp"
 #include "game/world.hpp"
+#include "ui/button.hpp"
 
 constexpr float REACH = 6.0f;
 constexpr float FOV = 70.0f;
@@ -132,6 +133,22 @@ int main(int, char**) {
     bool place_pending = false;
     bool relative_mouse = false;
     bool running = true;
+    Button play_button([](int w, int h) {
+        const float bw = std::min(240.0f, w * 0.8f);
+        return ButtonRect{(w - bw) * 0.5f, h * 0.5f - 26.0f, bw, 52.0f};
+    }, "Play", 20.0f);
+    play_button.base_color = 0xff70c780;
+    play_button.update(0.0f, 0, 0, window_w, window_h);
+
+    auto start_game = [&] {
+        play_button.cancel_press();
+        game_state = GameState::Game;
+        if (first_enter) {
+            world.update_chunks(player.pos, INT_MAX);
+            world.update_meshes(INT_MAX);
+            first_enter = false;
+        }
+    };
 
     Uint64 last_counter = SDL_GetPerformanceCounter();
     float fps = 0.0f;
@@ -146,6 +163,7 @@ int main(int, char**) {
                     break;
 
                 case SDL_WINDOWEVENT:
+                    if (e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) play_button.cancel_press();
                     if (e.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
                         window_w = e.window.data1;
                         window_h = e.window.data2;
@@ -165,13 +183,7 @@ int main(int, char**) {
                     switch (game_state) {
                         case GameState::MainMenu:
                             if (e.key.keysym.sym == SDLK_RETURN || e.key.keysym.sym == SDLK_KP_ENTER) {
-                                game_state = GameState::Game;
-                                if (first_enter) {
-                                    // Load everything around the spawn up front so we don't start falling.
-                                    world.update_chunks(player.pos, INT_MAX);
-                                    world.update_meshes(INT_MAX);
-                                    first_enter = false;
-                                }
+                                start_game();
                             } else if (e.key.keysym.sym == SDLK_ESCAPE) {
                                 running = false;
                             }
@@ -198,6 +210,11 @@ int main(int, char**) {
                     break;
 
                 case SDL_MOUSEBUTTONDOWN:
+                    if (game_state == GameState::MainMenu && e.button.button == SDL_BUTTON_LEFT) {
+                        play_button.update(0.0f, e.button.x, e.button.y, window_w, window_h);
+                        play_button.pointer_down(e.button.x, e.button.y);
+                        break;
+                    }
                     if (game_state != GameState::Game) break;
                     if (selector.open) {
                         if (e.button.button == SDL_BUTTON_LEFT) {
@@ -207,6 +224,12 @@ int main(int, char**) {
                         break_pending = true;
                     } else if (e.button.button == SDL_BUTTON_RIGHT) {
                         place_pending = true;
+                    }
+                    break;
+                case SDL_MOUSEBUTTONUP:
+                    if (game_state == GameState::MainMenu && e.button.button == SDL_BUTTON_LEFT) {
+                        play_button.update(0.0f, e.button.x, e.button.y, window_w, window_h);
+                        if (play_button.pointer_up(e.button.x, e.button.y)) start_game();
                     }
                     break;
             }
@@ -235,11 +258,9 @@ int main(int, char**) {
         // ---- Update + draw, per state ----
         switch (game_state) {
             case GameState::MainMenu: {
-                const bgfx::Stats* stats = bgfx::getStats();
-                const char* message = "press enter to start";
-                const int col = (static_cast<int>(stats->textWidth) - static_cast<int>(std::strlen(message))) / 2;
-                const int row = static_cast<int>(stats->textHeight) / 2;
-                bgfx::dbgTextPrintf(static_cast<uint16_t>(std::max(0, col)), static_cast<uint16_t>(row), 0x0f, "%s", message);
+                renderer.ui_rect(0, 0, window_w, window_h, 0xff30271e);
+                play_button.update(dt, mouse_x, mouse_y, window_w, window_h);
+                play_button.draw(renderer);
                 break;
             }
 
