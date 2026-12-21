@@ -1,0 +1,8 @@
+.vscode/
+compile_commands.json
+deps/
+build/
+dist/
+third_party/
+Resources/shaders/
+.cache
