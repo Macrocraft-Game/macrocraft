@@ -42,7 +42,13 @@ inline const std::vector<BlockType> BLOCK_TYPES = {
     BlockType{
         .name = "Bedrock",
         .id = "bedrock",
-        .texture = "./Resources/Textures/bedrock.png",
+        .texture = "./Resources/Textures/Blocks/bedrock.png",
+    },
+
+    BlockType{
+        .name = "Planks",
+        .id = "planks",
+        .texture = "./Resources/Textures/Blocks/planks.png",
     },
 };
 
