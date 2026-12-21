@@ -50,6 +50,18 @@ inline const std::vector<BlockType> BLOCK_TYPES = {
         .id = "planks",
         .texture = "./Resources/Textures/Blocks/planks.png",
     },
+
+    BlockType{
+        .name = "Grass",
+        .id = "grass",
+        .texture = "./Resources/Textures/Blocks/grass.png",
+    },
+
+    BlockType{
+        .name = "Dirt",
+        .id = "dirt",
+        .texture = "./Resources/Textures/Blocks/dirt.png",
+    },
 };
 
 // Blocks are stored in chunks as a small number: 0 = air, otherwise
