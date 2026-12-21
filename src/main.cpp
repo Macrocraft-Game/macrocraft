@@ -63,11 +63,11 @@ static bool init_bgfx(SDL_Window* window, int width, int height) {
 
     bgfx::Init init;
 #if defined(_WIN32)
-    init.type = bgfx::RendererType::Direct3D11;
+    init.type = bgfx::RendererType::Direct3D12;
 #elif defined(__APPLE__)
     init.type = bgfx::RendererType::Metal;
 #else
-    init.type = bgfx::RendererType::OpenGL;
+    init.type = bgfx::RendererType::Vulkan;
 #endif
 #if defined(BGFX_SWAPCHAIN_API)
     init.swapChain.nwh = native_window;

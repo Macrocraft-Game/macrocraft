@@ -46,9 +46,9 @@ else
     GENIE_FLAGS := --gcc=linux-gcc
     PROJ_DIR    := gmake-linux
     BIN_DIR     := linux64_gcc
-    SHADER_ARGS := --platform linux -p 330
-    SHADER_SUB  := glsl
-    PLATFORM_LIBS := -lGL -lX11 -lpthread -ldl -lrt
+    SHADER_ARGS := --platform linux -p spirv
+    SHADER_SUB  := spirv
+    PLATFORM_LIBS := -lX11 -lpthread -ldl -lrt
   endif
 endif
 
