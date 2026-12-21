@@ -6,45 +6,7 @@
 #include <utility>
 
 #include "../renderer.hpp"
-
-namespace {
-// Five-column bitmap glyphs, with seven rows per character.
-constexpr uint8_t letters[26][7] = {
-    {14,17,17,31,17,17,17}, {30,17,17,30,17,17,30},
-    {14,17,16,16,16,17,14}, {30,17,17,17,17,17,30},
-    {31,16,16,30,16,16,31}, {31,16,16,30,16,16,16},
-    {14,17,16,23,17,17,14}, {17,17,17,31,17,17,17},
-    {14,4,4,4,4,4,14}, {7,2,2,2,18,18,12},
-    {17,18,20,24,20,18,17}, {16,16,16,16,16,16,31},
-    {17,27,21,21,17,17,17}, {17,25,21,19,17,17,17},
-    {14,17,17,17,17,17,14}, {30,17,17,30,16,16,16},
-    {14,17,17,17,21,18,13}, {30,17,17,30,20,18,17},
-    {15,16,16,14,1,1,30}, {31,4,4,4,4,4,4},
-    {17,17,17,17,17,17,14}, {17,17,17,17,17,10,4},
-    {17,17,17,21,21,27,17}, {17,17,10,4,10,17,17},
-    {17,17,10,4,4,4,4}, {31,1,2,4,8,16,31}
-};
-
-void draw_label(Renderer& r, const std::string& text, const ButtonRect& box, float size, uint32_t color) {
-    if (text.empty()) return;
-    const float pixel = size / 7.0f;
-    const float width = (text.size() * 6.0f - 1.0f) * pixel;
-    const float x = box.x + (box.w - width) * 0.5f;
-    const float y = box.y + (box.h - size) * 0.5f;
-    for (size_t i = 0; i < text.size(); ++i) {
-        char c = text[i];
-        if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
-        if (c < 'A' || c > 'Z') continue;
-        for (int row = 0; row < 7; ++row) {
-            const uint8_t bits = letters[c - 'A'][row];
-            for (int col = 0; col < 5; ++col) {
-                if (bits & (1 << (4 - col)))
-                    r.ui_rect(x + (i * 6 + col) * pixel, y + row * pixel, pixel, pixel, color);
-            }
-        }
-    }
-}
-}
+#include "text.hpp"
 
 Button::Button(Layout fn, std::string label, float size, bool is_disabled)
     : disabled(is_disabled), layout(std::move(fn)), text(std::move(label)), font_size(size) {}
@@ -89,5 +51,6 @@ void Button::draw(Renderer& r, const Image& image) const {
                   (alpha << 24) | 0x00ffffff);
     }
     if (image) image(r, box);
-    else draw_label(r, text, box, font_size, disabled ? 0xffffffff : 0xff171717);
+    else draw_text(r, text, box.x + (box.w - text_width(text, font_size)) * 0.5f,
+                   box.y + (box.h - font_size) * 0.5f, font_size, disabled ? 0xffffffff : 0xff171717);
 }

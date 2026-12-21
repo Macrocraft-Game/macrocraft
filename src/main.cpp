@@ -19,6 +19,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <string>
 
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -32,6 +33,9 @@
 #include "game/player.hpp"
 #include "game/world.hpp"
 #include "ui/button.hpp"
+#include "ui/text.hpp"
+
+std::string version = "0.1.0a";
 
 constexpr float REACH = 6.0f;
 constexpr float FOV = 70.0f;
@@ -259,6 +263,15 @@ int main(int, char**) {
         switch (game_state) {
             case GameState::MainMenu: {
                 renderer.ui_rect(0, 0, window_w, window_h, 0xff30271e);
+
+                const float title_size = std::min(56.0f, window_w * 0.08f);
+                draw_text(renderer, "Macrocraft", (window_w - text_width("Macrocraft", title_size)) * 0.5f,
+                          window_h * 0.5f - title_size - 48.0f, title_size, 0xffffffff);
+
+                const float version_size = std::min(14.0f, window_w * 0.025f);
+                draw_text(renderer, "Version: " + version, 10.0f,
+                          10.0f, version_size, 0xffffffff);
+
                 play_button.update(dt, mouse_x, mouse_y, window_w, window_h);
                 play_button.draw(renderer);
                 break;
